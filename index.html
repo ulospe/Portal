@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minhas Notícias - Página Simples</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <div class="container header-content">
+            <a href="#" class="logo">JC SIMPLES</a>
+            <nav class="main-nav">
+                <a href="#">Política</a>
+                <a href="#">Economia</a>
+                <a href="#">Esportes</a>
+                <a href="#">Cultura</a>
+            </nav>
+            <button class="menu-toggle">☰</button>
+        </div>
+    </header>
+
+    <div class="main-wrapper container">
+        
+        <section class="hardnews">
+            <h2>Destaque do Dia</h2>
+            <div id="destaque-principal">
+                </div>
+        </section>
+
+        <section class="secondary-news">
+             <div id="lista-mini-artigos" class="mini-articles-container">
+                </div>
+        </section>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2025 Minhas Notícias Simples - Inspirado no JC</p>
+    </footer>
+
+    <script>
+        // O CÓDIGO JS VIRÁ AQUI NO PASSO 1.2 E PASSO 2
+        // 1. Dados das Notícias: ID (Único), Imagem, Título, Tópico e Curtidas
+let noticiasData = [
+    {
+        id: 'A1', 
+        tipo: 'destaque', 
+        topico: 'SAÚDE & SEGURANÇA',
+        titulo: 'Força-Tarefa Contra Bebidas Adulteradas é Anunciada',
+        resumo: 'Governo detalha plano de fiscalização e investigação após série de mortes por metanol no país.',
+        imagem: 'img/img3.png',
+        curtidas: 15 
+    },
+    {
+        id: 'B1', 
+        tipo: 'secundaria', 
+        topico: 'Educação',
+        titulo: 'UFPE: Edital de Medicina para assentados é alvo de ação',
+        imagem: 'img/img3.png',
+        curtidas: 5 
+    },
+    {
+        id: 'B2', 
+        tipo: 'secundaria', 
+        topico: 'Economia',
+        titulo: 'Pernambuco firma protocolo para ZPE em Suape',
+        imagem: 'img/img3.png',
+        curtidas: 25 // Esta deve ser a mais curtida!
+    },
+    {
+        id: 'B3', 
+        tipo: 'secundaria', 
+        topico: 'Cotidiano',
+        titulo: 'Criança sobrevive a acidente com pais mortos na BR-424',
+        imagem: 'img/img3.png',
+        curtidas: 10 
+    },
+    {
+        id: 'B4', 
+        tipo: 'secundaria', 
+        topico: 'Política',
+        titulo: 'Morre Malba Lucena, ex-deputada e referência em educação',
+        imagem: 'img/img3.png',
+        curtidas: 20 
+    }
+];
+
+// Armazenar os IDs que o usuário atual já curtiu nesta sessão
+let curtidasNaSessao = {}; 
+
+function darLike(button, noticiaId) {
+    const noticia = noticiasData.find(n => n.id === noticiaId);
+    
+    // Verifica se já curtiu
+    if (curtidasNaSessao[noticiaId]) {
+        alert("Você já curtiu esta notícia!");
+        return;
+    }
+
+    if (noticia) {
+        // 1. Incrementa a curtida no objeto de dados
+        noticia.curtidas++;
+
+        // 2. Marca como curtido nesta sessão
+        curtidasNaSessao[noticiaId] = true;
+
+        // 3. Atualiza o botão e o contador na tela
+        const countElement = button.closest('.like-container').querySelector('.like-count');
+        countElement.textContent = noticia.curtidas;
+        button.textContent = 'Curtido!';
+        button.style.backgroundColor = '#1e7e34'; // Verde
+        button.disabled = true;
+        
+        // 4. Reorganiza as notícias secundárias após a curtida
+        renderizarNoticiasSecundarias();
+
+        console.log(`Notícia ${noticiaId} curtida. Novo total: ${noticia.curtidas}`);
+    }
+}
+
+// Função auxiliar para gerar o bloco HTML do botão de like
+function gerarHTMLCurtidas(noticia) {
+    // Checa se o usuário já curtiu para desabilitar o botão
+    const jaCurtiu = curtidasNaSessao[noticia.id];
+    const textoBotao = jaCurtiu ? 'Curtido!' : 'Curtir';
+    const corBotao = jaCurtiu ? '#1e7e34' : '#da291c';
+    const desabilitado = jaCurtiu ? 'disabled' : '';
+
+    return `
+        <div class="like-container">
+            <span class="like-count">${noticia.curtidas}</span> Curtidas
+            <button class="like-button" style="background-color: ${corBotao};" 
+                    onclick="darLike(this, '${noticia.id}')" ${desabilitado}>
+                ${textoBotao}
+            </button>
+        </div>
+    `;
+}
+
+// 3. Função principal para desenhar as notícias secundárias ordenadas
+function renderizarNoticiasSecundarias() {
+    const container = document.getElementById('lista-mini-artigos');
+    container.innerHTML = ''; // Limpa o conteúdo antes de re-renderizar
+
+    // FILTRA E ORDENA: Pega apenas as notícias secundárias e ordena pelas curtidas (do maior para o menor)
+    const secundariasOrdenadas = noticiasData
+        .filter(n => n.tipo === 'secundaria')
+        .sort((a, b) => b.curtidas - a.curtidas); // 'b.curtidas - a.curtidas' faz a ordenação DECRESCENTE
+
+    // Gera o HTML para cada notícia secundária
+    secundariasOrdenadas.forEach(noticia => {
+        const curtidaHTML = gerarHTMLCurtidas(noticia);
+        
+        const htmlArtigo = `
+            <article class="mini-article" data-id="${noticia.id}">
+                <img src="${noticia.imagem}" alt="${noticia.titulo}">
+                <h4>${noticia.titulo}</h4>
+                ${curtidaHTML}
+            </article>
+        `;
+        container.innerHTML += htmlArtigo;
+    });
+}
+
+// 4. Função para desenhar o Destaque
+function renderizarDestaque() {
+    const container = document.getElementById('destaque-principal');
+    const destaque = noticiasData.find(n => n.tipo === 'destaque');
+    
+    if (destaque) {
+        const curtidaHTML = gerarHTMLCurtidas(destaque);
+        
+        container.innerHTML = `
+            <article class="main-article" data-id="${destaque.id}">
+                <img src="${destaque.imagem}" alt="Imagem do Destaque">
+                <div class="article-body">
+                    <small>${destaque.topico}</small>
+                    <h1>${destaque.titulo}</h1>
+                    <p>${destaque.resumo}</p>
+                    ${curtidaHTML} <a href="#" class="read-more">Leia mais</a>
+                </div>
+            </article>
+        `;
+    }
+}
+
+// 5. INICIALIZAÇÃO: Chamada para desenhar a página quando ela carregar
+document.addEventListener('DOMContentLoaded', () => {
+    renderizarDestaque();
+    renderizarNoticiasSecundarias();
+});
+    </script>
+
+</body>
+</html>
